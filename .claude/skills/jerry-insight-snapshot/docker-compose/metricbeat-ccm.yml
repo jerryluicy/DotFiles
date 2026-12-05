@@ -1,0 +1,44 @@
+# Mirrors the modules of otel_samples/autoops_es.yml, the Elastic Agent config that the AutoOps installer
+# (elastic/autoops-install) gives CCM customers: same metricsets and periods.
+# https://github.com/elastic/autoops-install/blob/main/linux/install_autoops.sh
+# Local-only differences: plain metricbeat writing to Kafka instead of the EDOT OTLP exporter, and no
+# temp_resource_id (the local backend registers the cluster lazily from the token and resource id).
+metricbeat.modules:
+  # Metrics
+  - module: autoops_es
+    hosts: ["${ES_HOST}"]
+    period: 10s
+    metricsets:
+      - cat_shards
+      - node_stats
+      - tasks_management
+  # Less Frequent Metrics
+  - module: autoops_es
+    hosts: ["${ES_HOST}"]
+    period: 1m
+    metricsets:
+      - cluster_health
+      - cluster_settings
+  # Templates and License Details
+  - module: autoops_es
+    hosts: ["${ES_HOST}"]
+    period: 24h # for local dev: 24h interval is okay bc always sent on start up
+    metricsets:
+      - cat_template
+      - component_template
+      - index_template
+      - license
+
+output.kafka:
+  hosts: "kafka:9092"
+  topic: "metrics"
+  partition.round_robin:
+    reachable_only: false
+  required_acks: 1
+  compression: zstd
+
+processors:
+  - add_fields:
+      target: 'autoops_es'
+      fields:
+        token: "${AUTOOPS_TOKEN}"

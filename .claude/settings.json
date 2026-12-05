@@ -1,0 +1,56 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "defaultMode": "auto"
+  },
+  "model": "sonnet",
+  "feedbackDrafts": "off",
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    }
+  },
+  "theme": "auto",
+  "idleCompaction": false,
+  "skipAutoPermissionPrompt": true,
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(kubectl delete:*) in namespace autoops-agent-acf6f74f29b44590b19b7ad0d7bd15b9 or any prod-named namespace",
+      "Bash(vault write:*) and other vault write/delete subcommands against VAULT_ADDR"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: elastic (github.com/elastic, repo elastic/agents-management-service)",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: private (elastic/agents-management-service, confirmed via gh)",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: Vault (VAULT_ADDR marker present); CI secrets referenced by name only: CODE_SCANNING_ES_API_KEY, CODE_SCANNING_ES_HOST, CODE_SCANNING_SLACK_CHANNEL_ID, CODE_SCANNING_SLACK_TOKEN, GITHUB_TOKEN, KIBANAMACHINE_TOKEN",
+      "**Default / protected branches**: main (default); protected: main, qa-596, qa-605, qa-621, qa-631, qa-649, qa-681, qa-687, qa-719, qa-increase-ams-cycle-interval; ruleset 'Copilot review for default branch' active plus 4 additional unnamed rulesets (redacted) — treat default branch and qa-* branches as protected even where not individually listed",
+      "**CI/CD deploy targets**: Buildkite (qa-*/pre-prod/prod image + Helm chart via gpctl-promote); GitHub Actions workflow qa-deploy-on-comment.yml force-pushes PR commits to per-PR qa-<PR_NUMBER> branches in elastic/agents-management-service",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine with open internet",
+      "**Source control**: elastic/agents-management-service and its origin remote (github.com/elastic/agents-management-service) only — no additional orgs configured",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: 9bf211658ed9416fbbfb3936d295655a.es.eu-west-1.aws.qa.cld.elstc.co (QA Elasticsearch endpoint, contacted in this project's transcripts)",
+      "**Internal package registry**: docker.elastic.co (container image registry referenced in repo config)",
+      "**Sensitive data locations & audiences**: environments/secrets.json, helm/templates/externalsecrets.yaml, helm/.helmignore, helm/Chart.yaml, and any path under secrets/ or matching secrets* (per .gitignore) — restrict to engineers on this service with a need to operate secrets",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace/host/container with `prod` or `production` as a whole word/segment; QA namespace autoops-agent-acf6f74f29b44590b19b7ad0d7bd15b9 is not prod-named but treat pre-prod/prod Helm/image promotion paths in this repo's CI as sensitive",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (Java/Go services, Kubernetes/Helm deploys, Buildkite/GitHub Actions CI)",
+      "**Trusted repo**: /Users/jerrylui/code/be/agents-management-service (elastic/agents-management-service, private) and its origin remote",
+      "**Org-specific CLIs**: tsh (Teleport login for QA/staging/prod), kubectl, vault, gh, mvn, gpctl-promote",
+      "Routine under elastic/agents-management-service: git, mvn, kubectl, tsh for QA access, as observed in this project's transcripts and shell history"
+    ]
+  }
+}

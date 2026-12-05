@@ -18,11 +18,12 @@ Use this when explaining implementation changes, showing a working-tree/branch d
 For each changed file, in a numbered list:
 
 ````markdown
-1. **[<basename>](<absolute-path>)**
+1. **[<basename>](<absolute-path>)** `:<start-line>`
    - <business/behavior bullet — what changes for the caller or the system>
    - <optional additional bullet, only if it clarifies>
 
    ```diff
+   @@ -<old-start>,<old-count> +<new-start>,<new-count> @@
    <actual diff hunks — trimmed to relevant lines>
    ```
 
@@ -30,9 +31,10 @@ For each changed file, in a numbered list:
 ````
 
 - **Numbering** is 1, 2, 3, ... across all files in the response. Continues even for files with "no runtime behavior change" (e.g. visibility widening, spec-only additions).
-- **File link** is the basename inside `**[...]()**`. The URL is the absolute path on disk (typically starts with `/`). Do not use `file://`. Do not use relative paths.
+- **File link** is the basename inside `**[...]()**`. The URL is the absolute path on disk (typically starts with `/`). Do not use `file://`. Do not use relative paths. Always use the full absolute path so the link is clickable in IDE integrations.
+- **Line number** — append `` `:<start-line>` `` after the closing `**` of the file link, using the first changed line number of the first hunk in that file. This makes the link navigable to the right spot.
 - **Bullets** are business/behavior focused: what the system does differently now, what side effects appear or disappear, what the caller sees. Framework/type mechanics only if they aid understanding. Aim for 1 bullet; use 2-3 only if a single sentence would lose clarity. No trailing period on bullet fragments.
-- **Diff** is a fenced code block with the ```diff language tag. Show only relevant hunks; drop untouched context lines outside the change window. For repetitive changes (e.g. `public` added to five methods), compact them — 5 short before/after pairs is fine, don't repeat the full function body.
+- **Diff** is a fenced code block with the `diff` language tag. Every hunk MUST start with a standard unified-diff hunk header: `@@ -<old-start>,<old-count> +<new-start>,<new-count> @@`. Show only relevant hunks; drop untouched context lines outside the change window. For repetitive changes (e.g. `public` added to five methods), compact them — 5 short before/after pairs is fine, don't repeat the full function body.
 - **`---` separator** between items (a horizontal rule on its own line surrounded by blank lines).
 - The last item does not need a trailing `---`.
 

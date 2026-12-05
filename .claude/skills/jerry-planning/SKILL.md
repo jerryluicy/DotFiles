@@ -1,7 +1,9 @@
 ---
 name: jerry-planning
-description: Produces a structured three-phase plan for a non-trivial code change. Phase 1 and Phase 2 both describe the change itself — Phase 1 is a short, high-level business-behavior view; Phase 2 is a more detailed, file-by-file technical view (each bullet leads with a one-sentence logic summary, then technical detail). Phase 3 is about tests. Use when the user asks for a plan, wants to scope work, is deciding whether to proceed with an implementation, or invokes this skill by name.
+description: Produces a structured three-phase plan for a non-trivial code change. Phase 1 and Phase 2 both describe the change itself — Phase 1 is a short, high-level business-behavior view; Phase 2 is a more detailed, file-by-file technical view of production code only (each bullet leads with a one-sentence logic summary, then technical detail). Phase 3 is about tests and owns all test file and fixture changes. Use when the user asks for a plan, wants to scope work, is deciding whether to proceed with an implementation, or invokes this skill by name.
 ---
+
+**Model/effort:** This skill MUST run on the most capable model (Opus) at high reasoning effort. Unless already on Opus at high effort, switch before proceeding — this is a requirement, not a suggestion.
 
 # Jerry Planning
 
@@ -23,12 +25,16 @@ Nothing else in the response unless the user asks a follow-up. No pre-amble, no 
 
 Describe the **business/behavior change** as a user or operator would perceive it. Structure it as **existing behavior** contrasted with **modified behavior**.
 
+**Keep it concise.** The "modified behavior" section lists only what actually changes. Do not restate behaviors that stay the same ("X still works as today") and do not list known limitations or pre-existing gaps there — if unchanged behavior or a carried-over limitation is genuinely worth flagging, put it in one short "Unchanged / carried over" line at the end, not interleaved with the changes.
+
 **Must include:**
 - What the system does today for each relevant input case (the "existing behavior" section).
 - What the system will do after the change for each of those cases (the "modified behavior" section).
 - Any **side effects** that appear, disappear, or shift: writes to the database, publishes to a queue/topic, calls to other services, files written, external APIs invoked, caches populated, metrics emitted. Be explicit — "no DB write, no downstream call, no event published" is as important as listing the ones that DO happen.
 - The externally-observable response (status code, high-level shape) if it changes.
 - Any coordination or ordering constraint with other changes (e.g. "must ship after ticket X so downstream can interpret the new response").
+- **Name every component explicitly** when describing components calling each other: always say which named service/component calls which (e.g. "AMS calls user-management's registration endpoint", not "the service calls the API"). Never leave a caller or callee implicit or generic.
+- **Name every token/credential specifically** — never say "the token" bare. Say which one: "the AutoOps (opster) token", "the ES service-account token", "the traffic-filter token". If multiple tokens/credentials flow through the change, disambiguate each mention.
 
 **Must NOT mention:**
 - Exception classes, `try`/`catch`, exception mappers, error types, class hierarchies.
@@ -36,6 +42,7 @@ Describe the **business/behavior change** as a user or operator would perceive i
 - Language-level details (type signatures, generics, ORM specifics, module paths).
 - File names, method names, or line numbers.
 - Testing framework details.
+- Internal method return values or thrown exceptions (e.g. "returns false", "returns Optional.empty()", "throws NotFoundException") — describe the operator-visible consequence instead.
 
 Think of this section as what you would put in a design doc for a non-engineer reviewer or a PM: only what the system does and doesn't do, and what side effects each behavior has.
 
@@ -45,9 +52,10 @@ Same change as Phase 1, expressed in engineering detail. This is where framework
 
 - Use a numbered list; **one file per bullet** (or one closely-related group of files if they're moved/created together).
 - For each bullet:
-  1. File path in `code font`.
+  1. File path as a **clickable markdown link** — `[filename.ext](/absolute/path/filename.ext)`, or `[filename.ext:<line>](/absolute/path/filename.ext:<line>)` when referencing a specific line. Never use a `#L<line>` anchor or a relative target: they do not click in the terminal. Never bare code-font paths for existing files. For files that don't exist yet, use code font and mark them "(new)". The same applies to file references in the Test plan.
   2. **A single short sentence describing the logic change** at a higher level than the technical wording — what this file's role in the change is, in one line. This is not a repeat of Phase 1's behavior narrative; it's the file's slice of it. Keep it plain — no framework or language jargon.
   3. **One to three short lines of technical detail** — exactly what changes and where. Reference specific method names or line numbers when it aids location; don't paste code.
+- **Production code only.** Never list test files, test fixtures, or test data here — every test-related file change (new/edited test files, fixtures, testdata, mocks) belongs in Phase 3. Non-test supporting files (changelog fragments, docs, config) stay in Phase 2.
 - Include a **pre-flight / out-of-scope** trailing bullet listing anything explicitly not touched (shared libraries, DB schema, other callers you verified are safe, other services). This prevents scope creep and calls out coordination boundaries.
 - Do not restate the business reasoning — that belongs in Phase 1. The logic sentence for each file is scoped to *that file*, not the whole change.
 
@@ -68,8 +76,9 @@ This phase is **only about tests** — do not describe production-code changes h
 Structure:
 
 - Group by test type (unit, integration, end-to-end) using short subheadings.
-- Under each subheading, either extend an existing test file or create a new one — say which, but don't detail the mocking framework or setup.
+- Under each subheading, either extend an existing test file or create a new one — say which (clickable link, or code font + "(new)"), but don't detail the mocking framework or setup.
 - Each test bullet is one line: `test_name_or_scenario` — one sentence on what behavior it pins down.
+- This phase owns **all test file changes**, including new/edited fixtures and testdata files. List each such file once, with one line on what scenario it represents (not its contents).
 
 Include both the **new behavior cases** (what this change adds) and the **regression cases** (existing behavior that must keep working). Skip a test type entirely if it doesn't apply — don't add empty sections.
 

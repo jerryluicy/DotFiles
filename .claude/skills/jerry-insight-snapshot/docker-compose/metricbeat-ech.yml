@@ -1,0 +1,53 @@
+# Mirrors the metricbeat config that agents-management-service deploys for every ECH deployment
+# (METRICBEAT_CONFIG_MAP in elastic/agents-management-service utils/Constants.java): same metricsets and periods.
+# Local-only differences: no ES credentials or X-Elastic-App-Auth header (es-customer runs with security off)
+# and a plaintext Kafka output instead of SASL/TLS.
+
+# Defaults to 30s
+logging.metrics.period: 60s
+
+metricbeat.modules:
+- module: autoops_es
+  metricsets:
+    - node_stats
+    - cat_shards
+    - cluster_health
+    - tasks_management
+  period: 10s
+  hosts: ["${ES_HOST}"]
+
+- module: autoops_es
+  metricsets:
+    - cluster_settings
+  period: 1m
+  hosts: ["${ES_HOST}"]
+
+- module: autoops_es
+  metricsets:
+    - cat_template
+    - index_template
+    - component_template
+  period: 24h
+  hosts: ["${ES_HOST}"]
+  timeout: "30s"
+
+output.kafka:
+  hosts: "kafka:9092"
+  topic: "metrics"
+  compression: zstd
+
+http.enabled: true
+
+processors:
+  - add_fields:
+      target: 'autoops_es'
+      fields:
+        token: "${AUTOOPS_TOKEN}"
+  - add_fields:
+      target: 'orchestrator'
+      fields:
+        'resource.type': "DEPLOYMENT"
+  - add_fields:
+      target: 'organization'
+      fields:
+        id: "${ORGANIZATION_ID}"

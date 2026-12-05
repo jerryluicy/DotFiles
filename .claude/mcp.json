@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ecp-release-info": {
+      "command": "/Users/jerrylui/bin/mcp-ecp-release-info-server",
+      "args": ["--config", "/Users/jerrylui/bin/mcp-ecp-release-info-config.yaml"]
+    }
+  }
+}
